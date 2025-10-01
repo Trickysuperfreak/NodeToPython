@@ -2,6 +2,16 @@ import bpy
 
 from . import panel
 
+def register_props():
+    bpy.types.Scene.ntp_compositor_node_group_slots = bpy.props.CollectionProperty(
+        type=Slot
+    )
+    bpy.types.Scene.ntp_compositor_node_group_slots_index = bpy.props.IntProperty()
+
+def unregister_props():
+    del bpy.types.Scene.ntp_compositor_node_group_slots
+    del bpy.types.Scene.ntp_compositor_node_group_slots_index
+    
 class Slot(bpy.types.PropertyGroup):
     """
     TODO: There's a bug where the filtering doesn't update when renaming a
@@ -16,7 +26,7 @@ class Slot(bpy.types.PropertyGroup):
     def poll_node_tree(self, node_tree: bpy.types.NodeTree) -> bool:
         scene = bpy.context.scene
 
-        for slot in scene.compositor_node_group_slots:
+        for slot in scene.ntp_compositor_node_group_slots:
             if slot is not self and slot.node_tree == node_tree:
               return False
         return node_tree.bl_idname == 'CompositorNodeTree'
@@ -34,25 +44,15 @@ class Slot(bpy.types.PropertyGroup):
         update=update_node_tree
     )
 
-def register_props():
-    bpy.types.Scene.compositor_node_group_slots = bpy.props.CollectionProperty(
-        type=Slot
-    )
-    bpy.types.Scene.compositor_node_group_slots_index = bpy.props.IntProperty()
-
-def unregister_props():
-    del bpy.types.Scene.compositor_node_group_slots
-    del bpy.types.Scene.compositor_node_group_slots_index
-
 class AddSlotOperator(bpy.types.Operator):
     bl_idname = "node.ntp_compositor_node_group_slot_add"
     bl_label = "Add Compositor Node Group Slot"
     bl_description = "Add Compositor Node Group Slot"
 
     def execute(self, context):
-        slots = context.scene.compositor_node_group_slots
+        slots = context.scene.ntp_compositor_node_group_slots
         slot = slots.add()
-        context.scene.compositor_node_group_slots_index = len(slots) - 1
+        context.scene.ntp_compositor_node_group_slots_index = len(slots) - 1
         return {'FINISHED'}
     
 class RemoveSlotOperator(bpy.types.Operator):
@@ -61,12 +61,12 @@ class RemoveSlotOperator(bpy.types.Operator):
     bl_description = "Remove Compositor Node Group Slot"
 
     def execute(self, context):
-        slots = context.scene.compositor_node_group_slots
-        idx = context.scene.compositor_node_group_slots_index
+        slots = context.scene.ntp_compositor_node_group_slots
+        idx = context.scene.ntp_compositor_node_group_slots_index
 
         if idx >= 0 and idx < len(slots):
             slots.remove(idx)
-            context.scene.compositor_node_group_slots_index = min(
+            context.scene.ntp_compositor_node_group_slots_index = min(
                 max(0, idx - 1), len(slots) - 1
             )
         return {'FINISHED'}
@@ -99,8 +99,8 @@ class CNG_Panel(bpy.types.Panel):
         row = layout.row()
         row.template_list(
             "CNG_UIList", "", 
-            context.scene, "compositor_node_group_slots", 
-            context.scene, "compositor_node_group_slots_index"
+            context.scene, "ntp_compositor_node_group_slots", 
+            context.scene, "ntp_compositor_node_group_slots_index"
         )
 
         col = row.column(align=True)

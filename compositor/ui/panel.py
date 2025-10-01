@@ -1,9 +1,6 @@
 import bpy
-from bpy.types import Panel
-from bpy.types import Menu
-from ..operator import NTPCompositorOperator
 
-class NTPCompositorPanel(Panel):
+class NTPCompositorPanel(bpy.types.Panel):
     bl_label = "Compositor to Python"
     bl_idname = "NODE_PT_ntp_compositor"
     bl_space_type = 'NODE_EDITOR'
